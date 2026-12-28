@@ -43,11 +43,11 @@ func (r result) toMarkdown() string {
 	return fmt.Sprintf("| %v | %v | %0.f ± %0.f | %v | %v | %v |", r.time.Format(time.DateOnly), r.engine, *estimatedElo+r.eloDiff, r.accuracy, r.games, r.opponent, r.gameType)
 }
 
-func getName() (string, error) {
+func getName(engine string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, *engine)
+	cmd := exec.CommandContext(ctx, engine)
 	cmd.Stdin = strings.NewReader("uci\n")
 	out := strings.Builder{}
 	cmd.Stdout = &out
@@ -65,7 +65,7 @@ func getName() (string, error) {
 		}
 	}
 	if name == "" {
-		return "", fmt.Errorf("name for engine %v is empty", *engine)
+		return "", fmt.Errorf("name for engine %v is empty", engine)
 	}
 
 	return name, nil
@@ -74,10 +74,16 @@ func getName() (string, error) {
 func runEloTest(name string) (result, error) {
 	r := result{
 		engine:   name,
-		opponent: fmt.Sprintf("stockfish %v", *estimatedElo),
 		time:     time.Now(),
 		gameType: "40/1+0.05",
 	}
+
+	opponent, err := getName("stockfish")
+	if err != nil {
+		return r, fmt.Errorf("failed to get name of the opponent engine, %w", err)
+	}
+	r.opponent = fmt.Sprintf("%v @ %v", opponent, *estimatedElo)
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	cmd := exec.CommandContext(
@@ -163,7 +169,7 @@ func runEloTest(name string) (result, error) {
 func main() {
 	flag.Parse()
 
-	name, err := getName()
+	name, err := getName(*engine)
 	if err != nil {
 		log.Fatalf("failed to get name of the engine %v, %v", *engine, err)
 	}
