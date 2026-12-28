@@ -36,14 +36,15 @@ The measurements run in a Docker container, so they need [Docker](https://www.do
 
 ## Changelog
 
-The rating is measured with `make test-elo` against Stockfish 18 with limited strength (`UCI_Elo`),
+The rating is measured with `make test-elo` against Stockfish 19 with limited strength (`UCI_Elo`),
 using [fastchess](https://github.com/Disservin/fastchess) and openings from `UHO_XXL_2022_+120_+149`.
 Every opening is played with both colors.
 The games continue until the error, the 95 % confidence interval reported by fastchess, is at most ±15 Elo.
+The absolute number depends on the `UCI_Elo` anchor and on the Stockfish version, so only rows with the same opponent are comparable.
 
 | Date | Engine | Elo | Games | Opponent | Time Control |
 | --- | --- | --- | --- | --- | --- |
-| 2026-10-16 | Clemens 0587bb1 avx2 | 2232 ± 14 | 2200 | stockfish 2300 | 40/1+0.05 |
+| 2026-12-28 | Clemens a9d2e43 avx2 | 2165 ± 15 | 2240 | Stockfish 19 @ 2300 | 40/1+0.05 |
 
 ### Dev
 
